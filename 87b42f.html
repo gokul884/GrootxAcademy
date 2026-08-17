@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:wght@100..900&family=Fira+Code:wght@300..700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
+    <style type="text/tailwindcss">
+      @import "tailwindcss";
+      @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-tertiary: var(--tertiary);
+        --color-tertiary-foreground: var(--tertiary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-destructive-foreground: var(--destructive-foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --font-family-sans: var(--font-sans);
+        --font-family-heading: var(--font-heading);
+        --font-family-mono: var(--font-mono);
+        /* Tailwind v4's font namespace is --font-*, NOT --font-family-*.
+         *
+         * Without this line the font-heading utility does not exist at all,
+         * so every h1–h6 the design prompt mandates (font-heading) silently
+         * inherited the body's font-sans. A user could set --font-heading a
+         * dozen times, watch the tool report success, and never see the
+         * typeface change — the "font applied but not reflected" report.
+         *
+         * font-sans and font-mono are Tailwind built-ins and already read
+         * :root, which is why only headings were broken. The fallback chain
+         * keeps themes that never set a heading font rendering the body face
+         * instead of nothing. */
+        --font-heading: var(--font-heading, var(--font-sans, ui-sans-serif, system-ui, sans-serif));
+      }
+
+      /* Every filled surface carries its own text colour.
+       *
+       * Without this, <div class="bg-accent"> inherits --foreground from
+       * <html> — a colour chosen to contrast the PAGE, not the accent fill. On
+       * a dark theme with a bright accent that renders near-white text on
+       * near-white (or near-black on near-black): the invisible text users
+       * report. Pairing each fill with its own foreground makes the readable
+       * result the default instead of something the model has to remember.
+       *
+       * These sit in @layer base deliberately. Any explicit text-* utility is
+       * in @layer utilities and therefore still wins, so an intentional colour
+       * choice is never overridden. The neutral surfaces (background, muted)
+       * are left out: --foreground is already guaranteed readable on those, and
+       * forcing --muted-foreground would wash out headings in muted panels.
+       */
+      @layer base {
+        .bg-card { color: var(--card-foreground); }
+        .bg-popover { color: var(--popover-foreground, var(--card-foreground)); }
+        .bg-primary { color: var(--primary-foreground); }
+        .bg-secondary { color: var(--secondary-foreground); }
+        .bg-accent { color: var(--accent-foreground, var(--foreground)); }
+        .bg-tertiary { color: var(--tertiary-foreground, var(--primary-foreground)); }
+        .bg-destructive { color: var(--destructive-foreground, var(--primary-foreground)); }
+      }
+      :root {
+        --background: #ffffff;
+        --foreground: #6a6876;
+        --primary: #6045ff;
+        --primary-foreground: #ffffff;
+        --secondary: #f6f6f7;
+        --secondary-foreground: #6a6876;
+        --tertiary: #ffa03a;
+        --muted: #f6f6f7;
+        --muted-foreground: #707077;
+        --accent: #ffa03a;
+        --destructive: #ef4444;
+        --card: #f4f5f8;
+        --card-foreground: #6a6876;
+        --border: #e5e7ed;
+        --input: #e5e7ed;
+        --ring: #6045ff;
+        --radius: 6px;
+        --font-sans: Inter, sans-serif;
+        --font-heading: Inter, sans-serif;
+        --font-mono: JetBrains Mono, monospace;
+        --shadow-offset-x: 0;
+        --shadow-offset-y: 10;
+        --shadow-blur: 30;
+        --shadow-spread: -8;
+        --shadow-color: rgba(15, 23, 42, 0.12);
+        --accent-foreground: #484654;
+        --tertiary-foreground: #484654;
+        --destructive-foreground: #1D1B27;
+        --primary-text: #6045FF;
+        --secondary-text: #717071;
+        --tertiary-text: #B15800;
+        --accent-text: #B15800;
+        --destructive-text: #D72A30;
+        }
+    </style>
+    <style>
+      .brand-gradient { background-image: linear-gradient(135deg, var(--primary), var(--accent)); }
+      .shadow-theme {
+        box-shadow:
+          calc(var(--shadow-offset-x, 0) * 1px) calc(var(--shadow-offset-y, 10) * 1px)
+          calc(var(--shadow-blur, 30) * 1px) calc(var(--shadow-spread, -8) * 1px)
+          var(--shadow-color, rgba(15, 23, 42, 0.12));
+      }
+
+      /* Brand colours used as TEXT resolve to a legibility-adjusted variant.
+       *
+       * --primary and friends are tuned to look right as FILLS; painted as text
+       * on the page they are routinely too light — a #16A34A "+8.4%" on a white
+       * card measures 3.3:1. The --*-text tokens are the same hue and chroma
+       * with lightness nudged just far enough to clear AA on the page and card
+       * surfaces, so fills keep the exact brand colour while text becomes
+       * readable.
+       *
+       * This block is intentionally UNLAYERED: unlayered declarations outrank
+       * every cascade layer, so these beat Tailwind's own text-* utilities. The
+       * var() fallbacks leave documents that predate the derived tokens
+       * rendering exactly as before.
+       */
+      .text-primary { color: var(--primary-text, var(--primary)); }
+      .text-secondary { color: var(--secondary-text, var(--secondary)); }
+      .text-tertiary { color: var(--tertiary-text, var(--tertiary)); }
+      .text-accent { color: var(--accent-text, var(--accent)); }
+      .text-destructive { color: var(--destructive-text, var(--destructive)); }
+    </style>
+  <link id="theme-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+  <body>
+<div class="min-h-screen w-full bg-background flex flex-col relative">
+  <header class="bg-background text-foreground border-b border-border">
+    <div class="bg-secondary text-secondary-foreground">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 text-xs sm:px-6">
+        <div class="flex items-center gap-5"><span class="hidden sm:inline">Call Us: +102 221 2384</span><span>eduxoinfo@gmail.com</span></div>
+        <span class="hidden md:inline">Get Eduxo for Big Sale 75% OFF</span><span>Follow Us</span>
+      </div>
+    </div>
+    <nav class="mx-auto flex min-h-20 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <a href="#" class="shrink-0"><img class="w-36 object-contain" src="https://eduxo-html.netlify.app/demo/images/logo.png" alt="Eduxo"></a>
+      <div class="hidden items-center gap-7 text-sm font-semibold lg:flex"><a href="#">Home</a><a href="#courses">Courses</a><a href="#about">About</a><a href="#instructors">Instructors</a><a href="#blog">Blog</a><a href="#footer">Contact</a></div>
+      <div class="flex items-center gap-4"><button aria-label="Search" class="min-h-11 min-w-11"><iconify-icon icon="lucide:search" class="text-xl"></iconify-icon></button><a href="#courses" class="hidden min-h-11 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground sm:flex">Enroll Now</a><button class="min-h-11 min-w-11 lg:hidden" aria-label="Menu"><iconify-icon icon="lucide:menu" class="text-2xl"></iconify-icon></button></div>
+    </nav>
+  </header>
+  <main>
+    <section class="relative overflow-hidden bg-muted">
+      <img src="https://eduxo-html.netlify.app/demo/images/banner-2.png" alt="Students learning together" class="absolute inset-y-0 right-0 h-full w-full object-cover object-right">
+      <div class="relative mx-auto grid min-h-[640px] max-w-7xl items-center px-4 py-16 sm:px-6 lg:grid-cols-2">
+        <div class="max-w-2xl">
+          <p class="mb-5 inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Learn without limits</p>
+          <h1 class="text-4xl font-heading font-bold leading-tight text-foreground sm:text-6xl">Education is the Way to <span class="text-primary">Success.</span></h1>
+          <p class="mt-6 max-w-xl text-lg leading-8 text-foreground">Build practical skills with expert-led learning paths designed for your next opportunity.</p>
+          <form class="mt-8 flex max-w-xl flex-col gap-3 rounded-xl border border-border bg-card p-2 shadow-md sm:flex-row"><label class="sr-only" for="email">Email address</label><input id="email" type="email" placeholder="Enter your email address" class="min-h-12 min-w-0 flex-1 rounded-lg bg-background px-4 text-foreground outline-none placeholder:text-muted-foreground"><button class="min-h-12 rounded-lg bg-primary px-6 font-semibold text-primary-foreground">Subscribe Now</button></form>
+          <div class="mt-10 flex items-center gap-4"><div class="flex -space-x-3"><img src="https://eduxo-html.netlify.app/demo/images/avatar4.png" alt="Learner review" class="h-12 w-12 rounded-full border-2 border-background object-cover"><img src="https://eduxo-html.netlify.app/demo/images/avatar5.png" alt="Learner review" class="h-12 w-12 rounded-full border-2 border-background object-cover"><span class="flex h-12 w-12 items-center justify-center rounded-full border-2 border-background bg-secondary font-bold text-secondary-foreground">4.9</span></div><div><p class="font-semibold">Learner Reviews</p><p class="text-sm text-muted-foreground">2,000+ satisfied students</p></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="bg-primary text-primary-foreground"><div class="mx-auto grid max-w-7xl grid-cols-2 items-center gap-6 px-6 py-8 sm:grid-cols-3 lg:grid-cols-5"><img src="https://eduxo-html.netlify.app/demo/images/br1.png" alt="Partner brand" class="mx-auto h-12 max-w-full object-contain"><img src="https://eduxo-html.netlify.app/demo/images/br2.png" alt="Partner brand" class="mx-auto h-12 max-w-full object-contain"><img src="https://eduxo-html.netlify.app/demo/images/br3.png" alt="Partner brand" class="mx-auto h-12 max-w-full object-contain"><img src="https://eduxo-html.netlify.app/demo/images/br4.png" alt="Partner brand" class="mx-auto hidden h-12 max-w-full object-contain sm:block"><img src="https://eduxo-html.netlify.app/demo/images/br5.png" alt="Partner brand" class="mx-auto hidden h-12 max-w-full object-contain lg:block"></div></section>
+    <section id="about" class="bg-background py-20 text-foreground"><div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2"><div class="grid grid-cols-2 gap-4"><img src="https://eduxo-html.netlify.app/demo/images/about-n1.png" alt="Student studying" class="row-span-2 h-full min-h-80 w-full rounded-xl object-cover"><img src="https://eduxo-html.netlify.app/demo/images/about-n2.png" alt="Collaborative study" class="h-48 w-full rounded-xl object-cover"><img src="https://eduxo-html.netlify.app/demo/images/about-n3.png" alt="Online learning" class="h-48 w-full rounded-xl object-cover"></div><div class="max-w-xl"><span class="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">About Us</span><h2 class="mt-5 text-3xl font-heading font-bold leading-tight sm:text-5xl">Oriented Learning Environment</h2><p class="mt-6 text-lg leading-8 text-muted-foreground">Education has come a long way from its traditional roots, and it will continue to evolve.</p><p class="mt-4 leading-7 text-muted-foreground">Since 2007, we have partnered with ambitious learners and leading educators to deliver a more flexible, connected learning experience.</p><div class="mt-8 flex flex-wrap items-center gap-5"><a href="#courses" class="inline-flex min-h-11 items-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground">Learn more</a><a href="#" class="inline-flex min-h-11 items-center gap-2 font-semibold text-foreground"><span class="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground"><iconify-icon icon="lucide:play" class="text-lg"></iconify-icon></span>How it works</a></div></div></div></section>
+    <section id="courses" class="bg-card py-20 text-foreground"><div class="mx-auto max-w-7xl px-4 sm:px-6"><div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end"><div><span class="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Trending Courses</span><h2 class="mt-4 text-3xl font-heading font-bold sm:text-5xl">Popular <span class="text-primary">Courses</span></h2></div><div class="flex flex-wrap gap-4 text-sm font-semibold"><button class="text-primary">View All</button><button>UI/UX New</button><button>Development</button><button>Web</button><button>Marketing</button></div></div><div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <article class="overflow-hidden rounded-xl border border-border bg-card shadow-md"><img src="https://eduxo-html.netlify.app/demo/images/course-v1.jpg" alt="Artificial intelligence course" class="h-52 w-full object-cover"><div class="p-6"><span class="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">UI/UX Design</span><div class="mt-4 flex gap-4 text-sm text-muted-foreground"><span>17 Students</span><span>11 Lessons</span></div><h3 class="mt-3 text-xl font-heading font-bold leading-snug">Artificial Intelligence Essential From Basics to Advanced</h3><a href="#" class="mt-5 inline-flex items-center gap-2 font-semibold text-primary">Explore course <iconify-icon icon="lucide:arrow-right"></iconify-icon></a></div></article>
+      <article class="overflow-hidden rounded-xl border border-border bg-card shadow-md"><img src="https://eduxo-html.netlify.app/demo/images/course-v3.jpg" alt="Communication course" class="h-52 w-full object-cover"><div class="p-6"><span class="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">Development</span><div class="mt-4 flex gap-4 text-sm text-muted-foreground"><span>17 Students</span><span>11 Lessons</span></div><h3 class="mt-3 text-xl font-heading font-bold leading-snug">Effective Communication in Building Strong Connections</h3><a href="#" class="mt-5 inline-flex items-center gap-2 font-semibold text-primary">Explore course <iconify-icon icon="lucide:arrow-right"></iconify-icon></a></div></article>
+      <article class="overflow-hidden rounded-xl border border-border bg-card shadow-md"><img src="https://eduxo-html.netlify.app/demo/images/course-v4.jpg" alt="Python programming course" class="h-52 w-full object-cover"><div class="p-6"><span class="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">Marketing</span><div class="mt-4 flex gap-4 text-sm text-muted-foreground"><span>17 Students</span><span>11 Lessons</span></div><h3 class="mt-3 text-xl font-heading font-bold leading-snug">Automate the Boring Stuff with Python Programming</h3><a href="#" class="mt-5 inline-flex items-center gap-2 font-semibold text-primary">Explore course <iconify-icon icon="lucide:arrow-right"></iconify-icon></a></div></article>
+    </div></div></section>
+    <section class="bg-background px-4 py-12 sm:px-6"><div class="mx-auto grid max-w-7xl gap-6 rounded-xl bg-primary px-6 py-10 text-primary-foreground sm:grid-cols-2 lg:grid-cols-4"><div class="flex items-center gap-4"><iconify-icon icon="lucide:graduation-cap" class="text-4xl"></iconify-icon><div><p class="text-3xl font-bold">1274+</p><p>Students Enrolled</p></div></div><div class="flex items-center gap-4"><iconify-icon icon="lucide:users" class="text-4xl"></iconify-icon><div><p class="text-3xl font-bold">62+</p><p>Certified Teachers</p></div></div><div class="flex items-center gap-4"><iconify-icon icon="lucide:book-open" class="text-4xl"></iconify-icon><div><p class="text-3xl font-bold">212+</p><p>Premium Courses</p></div></div><div class="flex items-center gap-4"><iconify-icon icon="lucide:handshake" class="text-4xl"></iconify-icon><div><p class="text-3xl font-bold">8+</p><p>Affiliated Partners</p></div></div></div></section>
+    <section class="bg-muted py-20 text-foreground"><div class="mx-auto max-w-7xl px-4 sm:px-6"><div class="text-center"><span class="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Pricing Plan</span><h2 class="mt-4 text-3xl font-heading font-bold sm:text-5xl">Choose Your Pricing Plan</h2></div><div class="mt-10 grid gap-6 md:grid-cols-3"><div class="rounded-xl border border-border bg-card p-6 shadow-md"><p class="text-sm font-semibold text-primary">Basic</p><p class="mt-3 text-4xl font-bold">$19<span class="text-base font-normal text-muted-foreground">/month</span></p><ul class="mt-6 space-y-3 text-muted-foreground"><li>✓ Downloadable resources</li><li>✓ Course certification</li><li>✓ Instructor interaction</li></ul><button class="mt-8 min-h-11 w-full rounded-lg bg-primary font-semibold text-primary-foreground">Choose your Plan</button></div><div class="rounded-xl border-2 border-primary bg-card p-6 shadow-md"><p class="text-sm font-semibold text-primary">Standard</p><p class="mt-3 text-4xl font-bold">$29<span class="text-base font-normal text-muted-foreground">/month</span></p><ul class="mt-6 space-y-3 text-muted-foreground"><li>✓ Everything in Basic</li><li>✓ Exclusive content updates</li><li>✓ Premium course access</li></ul><button class="mt-8 min-h-11 w-full rounded-lg bg-primary font-semibold text-primary-foreground">Choose your Plan</button></div><div class="rounded-xl border border-border bg-card p-6 shadow-md"><p class="text-sm font-semibold text-primary">Premium</p><p class="mt-3 text-4xl font-bold">$39<span class="text-base font-normal text-muted-foreground">/month</span></p><ul class="mt-6 space-y-3 text-muted-foreground"><li>✓ Everything in Standard</li><li>✓ Priority instructor help</li><li>✓ Learning community access</li></ul><button class="mt-8 min-h-11 w-full rounded-lg bg-primary font-semibold text-primary-foreground">Choose your Plan</button></div></div></div></section>
+    <section id="instructors" class="bg-background py-20 text-foreground"><div class="mx-auto max-w-7xl px-4 sm:px-6"><div class="text-center"><span class="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Expert Teacher</span><h2 class="mt-4 text-3xl font-heading font-bold sm:text-5xl">Meet Our <span class="text-primary">Instructor</span></h2></div><div class="mt-10 grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5"><div class="text-center"><img src="https://eduxo-html.netlify.app/demo/images/inst1.png" alt="Dr. Jessica Nguyen" class="aspect-[4/5] w-full rounded-xl object-cover"><h3 class="mt-4 font-heading font-bold">Dr. Jessica Nguyen</h3><p class="mt-1 text-sm text-muted-foreground">Senior Lecturer</p></div><div class="text-center"><img src="https://eduxo-html.netlify.app/demo/images/inst2.png" alt="Dr. Allison Smith" class="aspect-[4/5] w-full rounded-xl object-cover"><h3 class="mt-4 font-heading font-bold">Dr. Allison Smith</h3><p class="mt-1 text-sm text-muted-foreground">Math Specialist</p></div><div class="text-center"><img src="https://eduxo-html.netlify.app/demo/images/inst3.png" alt="Maria Rivera" class="aspect-[4/5] w-full rounded-xl object-cover"><h3 class="mt-4 font-heading font-bold">Maria Rivera, M.A.</h3><p class="mt-1 text-sm text-muted-foreground">Arts Instructor</p></div><div class="text-center"><img src="https://eduxo-html.netlify.app/demo/images/inst4.png" alt="Michael Clark" class="aspect-[4/5] w-full rounded-xl object-cover"><h3 class="mt-4 font-heading font-bold">Michael Clark, Ph.D.</h3><p class="mt-1 text-sm text-muted-foreground">Physics Professor</p></div><div class="hidden text-center lg:block"><img src="https://eduxo-html.netlify.app/demo/images/inst5.png" alt="Rachel Bennett" class="aspect-[4/5] w-full rounded-xl object-cover"><h3 class="mt-4 font-heading font-bold">Rachel Bennett</h3><p class="mt-1 text-sm text-muted-foreground">History Department Chair</p></div></div></div></section>
+    <section class="bg-muted py-20 text-foreground"><div class="mx-auto max-w-7xl px-4 sm:px-6"><div class="text-center"><span class="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Testimonial</span><h2 class="mt-4 text-3xl font-heading font-bold sm:text-5xl">Students Say <span class="text-primary">About Us</span></h2></div><div class="mt-10 grid gap-6 md:grid-cols-3"><blockquote class="rounded-xl border border-border bg-card p-6 shadow-md"><p class="text-primary">★★★★★</p><p class="mt-4 leading-7">“I could not be more thrilled that I chose Eduxo as the home of my learning community.”</p><footer class="mt-6"><p class="font-heading font-bold">Emily Turner</p><p class="text-sm text-muted-foreground">Education Analyst</p></footer></blockquote><blockquote class="rounded-xl border border-border bg-card p-6 shadow-md"><p class="text-primary">★★★★★</p><p class="mt-4 leading-7">“The courses feel engaging, practical, and perfectly paced for professionals.”</p><footer class="mt-6"><p class="font-heading font-bold">Dr. Mark Thompson</p><p class="text-sm text-muted-foreground">E-Learning Architect</p></footer></blockquote><blockquote class="rounded-xl border border-border bg-card p-6 shadow-md"><p class="text-primary">★★★★★</p><p class="mt-4 leading-7">“I gained confidence, new skills, and a community that keeps me motivated.”</p><footer class="mt-6"><p class="font-heading font-bold">Alex Carter</p><p class="text-sm text-muted-foreground">Curriculum Specialist</p></footer></blockquote></div></div></section>
+    <section id="blog" class="bg-background py-20 text-foreground"><div class="mx-auto max-w-7xl px-4 sm:px-6"><div class="text-center"><span class="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Blog &amp; News</span><h2 class="mt-4 text-3xl font-heading font-bold sm:text-5xl">Latest From Our <span class="text-primary">Blogs</span></h2></div><div class="mt-10 grid gap-6 md:grid-cols-3"><article><img src="https://eduxo-html.netlify.app/demo/images/post-1.jpg" alt="Education article" class="aspect-[16/10] w-full rounded-xl object-cover"><p class="mt-4 text-sm text-muted-foreground">3 min read · 21 Feb, 2024</p><h3 class="mt-2 text-xl font-heading font-bold">Inspire, Innovate, Illuminate: Education Matters</h3></article><article><img src="https://eduxo-html.netlify.app/demo/images/post-2.jpg" alt="Learning article" class="aspect-[16/10] w-full rounded-xl object-cover"><p class="mt-4 text-sm text-muted-foreground">3 min read · 21 Feb, 2024</p><h3 class="mt-2 text-xl font-heading font-bold">Empower through Education, Enrich through Knowledge</h3></article><article><img src="https://eduxo-html.netlify.app/demo/images/post-3.jpg" alt="Student success article" class="aspect-[16/10] w-full rounded-xl object-cover"><p class="mt-4 text-sm text-muted-foreground">3 min read · 21 Feb, 2024</p><h3 class="mt-2 text-xl font-heading font-bold">Education: The Pathway to Possibilities</h3></article></div></div></section>
+  </main>
+  <footer id="footer" class="bg-primary py-16 text-primary-foreground"><div class="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4"><div><img src="https://eduxo-html.netlify.app/demo/images/f-logo.png" alt="Eduxo" class="w-36 object-contain"><p class="mt-6 text-lg font-semibold">+88 029 345 702</p><p class="mt-3 text-sm">info@yourdomain.com</p><p class="mt-1 text-sm">55 Green Street, New York</p></div><div><h3 class="font-heading text-lg font-bold">Company</h3><ul class="mt-5 space-y-3 text-sm"><li>About Us</li><li>Instructors</li><li>Careers</li><li>Contact us</li></ul></div><div><h3 class="font-heading text-lg font-bold">Categories</h3><ul class="mt-5 space-y-3 text-sm"><li>UI/UX Design</li><li>Web Development</li><li>Data Sciences</li><li>Digital Marketing</li></ul></div><div><h3 class="font-heading text-lg font-bold">Latest From Blogs</h3><p class="mt-5 text-sm leading-6">Education Turns Filthy Mind Into Open Mind</p><p class="mt-4 text-sm leading-6">Build a career through continuous learning.</p></div></div><div class="mx-auto mt-12 max-w-7xl border-t border-primary-foreground/30 px-4 pt-6 text-center text-sm sm:px-6">© 2025 Eduxo. All Rights Reserved.</div></footer>
+</div>
+</body></html>
